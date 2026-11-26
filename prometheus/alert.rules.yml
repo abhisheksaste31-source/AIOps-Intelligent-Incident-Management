@@ -1,0 +1,80 @@
+
+groups:
+
+- name: system-alerts
+
+  rules:
+
+  # Instance Down Alert
+
+  - alert: InstanceDown
+    expr: up{job="ec2-node-exporters"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Node Exporter Target Down"
+      description: "{{ $labels.instance }} is unreachable by Prometheus"
+
+
+  # High CPU Usage Alert
+
+  - alert: HighCPUUsage
+    expr: |
+      (100 - (
+        avg by(instance) (
+          rate(node_cpu_seconds_total{mode="idle",job="ec2-node-exporters"}[2m])
+        ) * 100
+      )) > 80
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High CPU Usage"
+      description: "{{ $labels.instance }} CPU above 80%. Current value: {{ $value | printf \"%.2f\" }}%"
+
+
+  # High Memory Usage Alert
+
+  - alert: HighMemoryUsage
+    expr: |
+      (1 - (
+        node_memory_MemAvailable_bytes{job="ec2-node-exporters"}
+        /
+        node_memory_MemTotal_bytes{job="ec2-node-exporters"}
+      )) * 100 > 80
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High Memory Usage"
+      description: "{{ $labels.instance }} Memory above 80%. Current value: {{ $value | printf \"%.2f\" }}%"
+
+
+  # High Disk Usage Alert
+
+  - alert: HighDiskUsage
+    expr: |
+      (1 - (
+        node_filesystem_avail_bytes{job="ec2-node-exporters",mountpoint="/"}
+        /
+        node_filesystem_size_bytes{job="ec2-node-exporters",mountpoint="/"}
+      )) * 100 > 80
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High Disk Usage"
+      description: "{{ $labels.instance }} Disk above 80%. Current value: {{ $value | printf \"%.2f\" }}%"
+
+- name: nginx-alerts
+  rules:
+  - alert: NginxDown
+    expr: nginx_up{job="nginx"} == 0
+    for: 30s
+    labels:
+      severity: critical
+      service: nginx
+    annotations:
+      summary: "Nginx is down"
+      description: "{{ $labels.instance }} Nginx status scrape failed"

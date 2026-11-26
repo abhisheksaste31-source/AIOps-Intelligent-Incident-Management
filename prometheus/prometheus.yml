@@ -1,0 +1,52 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert.rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - localhost:9093
+
+scrape_configs:
+
+  # Prometheus Monitoring
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - localhost:9090
+
+  # AWS EC2 Node Exporters
+  - job_name: ec2-node-exporters
+
+    ec2_sd_configs:
+      - region: ap-south-1
+        port: 9100
+
+        filters:
+          - name: tag:monitor
+            values:
+              - node_server
+
+    relabel_configs:
+
+      - source_labels:
+          - __meta_ec2_private_ip
+        target_label: __address__
+        replacement: $1:9100
+
+      - source_labels:
+          - __meta_ec2_tag_Name
+        target_label: instance
+
+  # Nginx Prometheus Exporter
+  - job_name: nginx
+    static_configs:
+      - targets:
+          - "TEST_1_PRIVATE_IP:9113"
+        labels:
+          instance: "TEST-1"
+          service: "nginx"

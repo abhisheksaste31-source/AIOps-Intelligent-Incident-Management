@@ -1,0 +1,32 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# SSH keys and credentials
+*.pem
+*.key
+id_rsa*
+aiops_rsa*
+servers.json
+
+# Vector database
+vector_db/
+*.sqlite3
+*.db
+
+# Logs and backups
+*.log
+*.bak
+*.bak.*
+backup-*/
+
+# IDE files
+.vscode/
+.idea/

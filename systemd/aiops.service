@@ -1,0 +1,15 @@
+[Unit]
+Description=Gemini Advanced AIOps Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aiops
+EnvironmentFile=/opt/aiops/.env
+ExecStart=/opt/aiops/venv/bin/python /opt/aiops/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

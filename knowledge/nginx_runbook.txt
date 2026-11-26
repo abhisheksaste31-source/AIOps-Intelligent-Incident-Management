@@ -1,0 +1,46 @@
+NGINX INCIDENT RUNBOOK
+============================
+
+Alert: NginxDown
+Service: nginx
+Severity: critical
+
+Symptoms:
+- nginx_up is 0
+- Nginx service may be stopped
+- Website may be unavailable
+- Status endpoint may be unreachable
+
+Investigation:
+- systemctl status nginx
+- sudo journalctl -u nginx -n 50 --no-pager
+- sudo nginx -t
+- curl http://localhost:80
+- curl http://127.0.0.1:8080/stub_status
+
+Safe Remediation:
+- Confirm nginx is inactive or failed
+- Validate configuration using sudo nginx -t
+- If configuration is valid:
+  sudo systemctl start nginx
+- If configuration is invalid, skip restart
+- Do not restart an already active service
+- Respect remediation cooldown
+
+Recovery Verification:
+- systemctl is-active nginx
+- Verify local HTTP response
+- Verify nginx_up becomes 1
+- Verify Prometheus alert clears
+
+Rollback:
+- Check /var/log/nginx/error.log
+- Escalate if nginx fails to start
+- Restore approved configuration only
+  after administrator approval
+
+Preventive Measures:
+- Continuous Nginx monitoring
+- Configuration validation before deployment
+- Regular configuration backups
+- Monitor CPU, memory and disk usage

@@ -1,0 +1,10 @@
+{
+    "TEST-1": {
+        "host": "TEST_1_PRIVATE_IP",
+        "user": "ec2-user"
+    },
+    "TEST-2": {
+        "host": "TEST_2_PRIVATE_IP",
+        "user": "ec2-user"
+    }
+}
